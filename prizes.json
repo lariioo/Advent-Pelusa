@@ -1,0 +1,190 @@
+{
+  "meta": {
+    "brand": "Pelusa",
+    "year": 2026,
+    "timezone": "Europe/Madrid",
+    "tagline": "24 finestretes. Zero spoilers.",
+    "heroLine": "El teu calendari secret de desembre",
+    "footerNote": "Fet amb estima per a tu.",
+    "debugUnlockAll": false,
+    "backgroundImage": "assets/calendar-bg.svg",
+    "layoutOrder": [14, 3, 21, 8, 1, 17, 24, 11, 5, 19, 2, 15, 9, 22, 6, 13, 18, 4, 23, 10, 16, 7, 20, 12]
+  },
+  "prizes": [
+    {
+      "day": 1,
+      "title": "Raffaello ×2",
+      "detail": "Bombons raffaello x2.",
+      "note": "Menja un ja... o guarda'ls per compartir.",
+      "image": "assets/prizes/raffaello.png",
+      "pickOne": true
+    },
+    {
+      "day": 2,
+      "title": "Kojak ×1",
+      "detail": "Kojak x1. Clàssic, enganxifós i perfecte.",
+      "note": "Si se t'enganxa al dit, conta com una abraçada.",
+      "image": "assets/prizes/kojak.png"
+    },
+    {
+      "day": 3,
+      "title": "Disc dur 1TB",
+      "detail": "Espai de veritat per a fotos, series i caos digital.",
+      "note": "1TB de «mira, recordes això?».",
+      "mysteryImage": "assets/prizes/disc_.png",
+      "image": "assets/prizes/disc.png",
+      "pickOne": true
+    },
+    {
+      "day": 4,
+      "title": "Llengües àcides",
+      "detail": "llengües àcides. Un clàssic que no falla.",
+      "note": "Si pica, es bo.",
+      "image": "assets/prizes/lenguas_mix.png"
+    },
+    {
+      "day": 5,
+      "title": "Xocolata Lindt blanc",
+      "detail": "tauleta xocolata lindt blanc. Petit, blanc i sabrós.",
+      "note": "El xocolata es bo, però el lindt és millor.",
+      "image": ""
+    },
+    {
+      "day": 6,
+      "title": "Shoko-bons ×3",
+      "detail": "Shoko-bons x3. Bombons de xocolata, el millor regal.",
+      "note": "3 són suficients?",
+      "image": "assets/prizes/shokobons.png"
+    },
+    {
+      "day": 7,
+      "title": "Kojak àcid ×1",
+      "detail": "kojak àcid x1. El cosí trapella del Kojak.",
+      "note": "Cara de póker opcional.",
+      "image": "assets/prizes/kojak_acid.png"
+    },
+    {
+      "day": 8,
+      "title": "Kinder Joy",
+      "detail": "Kinder Joy. Sorpresa + xocolata = ciència exacta.",
+      "note": "La joguina és el bonus. Tu ets el premi.",
+      "image": "assets/prizes/kinder_joy.png"
+    },
+    {
+      "day": 9,
+      "title": "Jaqueta Emestudios",
+      "detail": "jaqueta emestudios. Estil i comoditat per a l'hivern.",
+      "note": "Per a sortir, per a presumir.",
+      "mysteryImage": "assets/prizes/eme_.png",
+      "image": "assets/prizes/eme.png"
+    },
+    {
+      "day": 10,
+      "title": "Raffaello ×1",
+      "detail": "raffaello x1. Bis de coco y elegancia.",
+      "note": "Edición «solo una… o eso dices».",
+      "image": "assets/prizes/raffaello.png"
+    },
+    {
+      "day": 11,
+      "title": "Sopar Smash House",
+      "detail": "Sopar smash house. La nostra hamburguesería de confiança.",
+      "note": "Què millor que unes hamburgueses per celebrar?",
+      "mysteryImage": "assets/prizes/smash_.png",
+      "image": "assets/prizes/smash.png"
+    },
+    {
+      "day": 12,
+      "title": "Collage",
+      "detail": "Collage de fotos. Recorda: no és el lloc, és la companyia.",
+      "note": "Moments que queden per sempre. I que es poden penjar a la paret.",
+      "image": "assets/prizes/collage.png",
+      "shareToStories": true
+    },
+    {
+      "day": 13,
+      "title": "Mini Doritos",
+      "detail": "mini Doritos. Impossible resistir-se.",
+      "note": "Perquè el salat també és un plaer.",
+      "image": ""
+    },
+    {
+      "day": 14,
+      "title": "Shoko-bons ×3",
+      "detail": "Shoko-bons x3. Remake del dia 6, igual de bo.",
+      "note": "Perquè repetir lo bo no es trampa.",
+      "image": "assets/prizes/shokobons.png"
+    },
+    {
+      "day": 15,
+      "title": "Huesitos ×2",
+      "detail": "Huesitos x2. No es Kinder, però és xocolata.",
+      "note": "Xocolata + galeta = felicitat. I si és doble, millor.",
+      "image": ""
+    },
+    {
+      "day": 16,
+      "title": "Mini Haribo",
+      "detail": "Mini Haribo. Bolseta de llaminadures per a moments dolços.",
+      "note": "Osets de goma que fan somriure.",
+      "image": ""
+    },
+    {
+      "day": 17,
+      "title": "Bàlsam labial",
+      "detail": "Bàlsam labial. Cura i suavitat per als teus llavis.",
+      "note": "Per uns petons suaus.",
+      "image": ""
+    },
+    {
+      "day": 18,
+      "title": "Sopar Capadoccia",
+      "detail": "sopar capadoccia (final pràctiques). Celebració amb plat inclós.",
+      "note": "Perquè un bon kebab sempre és un bon pla.",
+      "image": ""
+    },
+    {
+      "day": 19,
+      "title": "Skin care",
+      "detail": "Mascareta facial + eye patch.",
+      "note": "Skin care per a moments de calma. Relaxa't i gaudeix.",
+      "image": ""
+    },
+    {
+      "day": 20,
+      "title": "Gingerbread house",
+      "detail": "Caserta de galeta de gingebre. Decoració + degustació.",
+      "note": "Placeholder editable: defineix el nivell de sucre.",
+      "image": "assets/prizes/jenjibre.png"
+    },
+    {
+      "day": 21,
+      "title": "Duo Kojak",
+      "detail": "Kojaj clàssic + àcid. El duo perfecte per a un dia dolç i àcid.",
+      "note": "Vermell i verd, duo de colors i sabors.",
+      "image": "assets/prizes/kojak_duo.png"
+    },
+    {
+      "day": 22,
+      "title": "Mini Gourmet",
+      "detail": "Mini gourmet. Patates per a un moment de relax amb sabor.",
+      "note": "Premium snack per a paladars exigents.",
+      "image": ""
+    },
+    {
+      "day": 23,
+      "title": "Combo xocolata",
+      "detail": "Combo xocolata. Una selecció de xocolates per a un dia dolç.",
+      "note": "Perquè el dolç sempre és una bona idea.",
+      "image": ""
+    },
+    {
+      "day": 24,
+      "title": "Switch Sports Resort",
+      "detail": "Switch Sports Resort. El premi gran, per a un dia d'acció i diversió.",
+      "note": "Torna l'illa de l'esport. A jugar!",
+      "mysteryImage": "assets/prizes/switch_.png",
+      "image": "assets/prizes/switch.png"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Fondo del calendario Pelusa">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#1a3a42"/>
+      <stop offset="45%" stop-color="#2d5a55"/>
+      <stop offset="100%" stop-color="#3d6b5e"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#f0c9a0" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#f0c9a0" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c8ddd4"/>
+      <stop offset="100%" stop-color="#8fafa3"/>
+    </linearGradient>
+    <radialGradient id="moon" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff6e8"/>
+      <stop offset="70%" stop-color="#f5d9b0"/>
+      <stop offset="100%" stop-color="#f5d9b0" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grain" width="120" height="120" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="20" r="1.2" fill="#fff" opacity="0.25"/>
+      <circle cx="40" cy="55" r="0.9" fill="#fff" opacity="0.2"/>
+      <circle cx="80" cy="15" r="1.1" fill="#fff" opacity="0.22"/>
+      <circle cx="100" cy="70" r="0.8" fill="#fff" opacity="0.18"/>
+      <circle cx="60" cy="95" r="1" fill="#fff" opacity="0.2"/>
+      <circle cx="25" cy="85" r="0.7" fill="#fff" opacity="0.15"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <ellipse cx="920" cy="140" rx="90" ry="90" fill="url(#moon)"/>
+  <ellipse cx="600" cy="120" rx="420" ry="180" fill="url(#glow)"/>
+  <path d="M0 520 C180 460 320 560 480 500 C640 440 760 540 920 490 C1040 455 1120 500 1200 470 L1200 800 L0 800 Z" fill="url(#hill)" opacity="0.9"/>
+  <path d="M0 610 C220 560 380 650 560 600 C740 550 880 640 1040 590 C1120 565 1160 590 1200 575 L1200 800 L0 800 Z" fill="#6f9588" opacity="0.85"/>
+  <g fill="#14353a" opacity="0.55">
+    <path d="M140 520 L165 400 L190 520 Z"/>
+    <path d="M160 470 L165 430 L170 470 Z" fill="#1f4a48"/>
+    <path d="M320 540 L360 380 L400 540 Z"/>
+    <path d="M350 480 L360 420 L370 480 Z" fill="#1f4a48"/>
+    <path d="M780 500 L820 340 L860 500 Z"/>
+    <path d="M810 440 L820 380 L830 440 Z" fill="#1f4a48"/>
+    <path d="M980 530 L1005 420 L1030 530 Z"/>
+  </g>
+  <g stroke="#f0c9a0" stroke-width="1.5" fill="none" opacity="0.35">
+    <rect x="40" y="40" width="1120" height="720" rx="18"/>
+    <rect x="56" y="56" width="1088" height="688" rx="12"/>
+  </g>
+  <text x="600" y="280" text-anchor="middle" fill="#f7e6d0" font-family="Georgia, serif" font-size="72" opacity="0.22">PELUSA</text>
+  <rect width="1200" height="800" fill="url(#grain)"/>
+</svg>

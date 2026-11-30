@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="description" content="Pelusa — calendari d'advent secret" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Pelusa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%232d5a55'/%3E%3Ccircle cx='12' cy='13' r='3' fill='%23f0c9a0'/%3E%3Ccircle cx='20' cy='13' r='2.5' fill='%23f7e6d0'/%3E%3Ccircle cx='16' cy='20' r='2' fill='%23c8ddd4'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true">
+    <div class="blob blob-a"></div>
+    <div class="blob blob-b"></div>
+    <div class="snow" id="snow"></div>
+  </div>
+
+  <main class="shell">
+    <header class="hero">
+      <p class="hero-kicker" id="heroKicker">Advent</p>
+      <h1 class="brand" id="brand">Pelusa</h1>
+      <p class="hero-line" id="heroLine">El teu calendari secret de desembre</p>
+      <p class="hero-tag" id="heroTag">24 finestretes. Zero spoilers.</p>
+      <div class="cta-row">
+        <button type="button" class="btn btn-primary" id="scrollToCalendar">Obrir el calendari</button>
+        <p class="status-pill" id="statusPill" aria-live="polite">Carregant…</p>
+        <button type="button" class="btn btn-ghost" id="resetDemoProgress" hidden>Reiniciar demo</button>
+      </div>
+    </header>
+
+    <section class="calendar-section" id="calendario" aria-label="Calendari d'advent">
+      <div class="demo-panel" id="demoPanel" hidden aria-label="Controls de prova (Demo)">
+        <div class="demo-row demo-sim-row">
+          <span class="demo-label">Simular dia:</span>
+          <div class="demo-stepper">
+            <button type="button" class="demo-step-btn" id="demoPrevDay" aria-label="Dia anterior">◀</button>
+            <strong class="demo-day-readout" id="demoDayReadout">Tots desbloquejats</strong>
+            <button type="button" class="demo-step-btn" id="demoNextDay" aria-label="Dia següent">▶</button>
+          </div>
+          <input
+            type="range"
+            class="demo-slider"
+            id="demoDaySlider"
+            min="0"
+            max="25"
+            value="25"
+            aria-label="Simular dia de desembre"
+          />
+          <label class="demo-auto-check">
+            <input type="checkbox" id="demoAutoOpenPrev" checked />
+            <span>Obrir dies anteriors</span>
+          </label>
+        </div>
+        <div class="demo-row demo-locks-header">
+          <span class="demo-label">Desbloquejats (toca un número per bloquejar / desbloquejar):</span>
+          <div class="demo-quick-actions">
+            <button type="button" class="demo-mini-btn" id="demoLockNoImgBtn">Bloquejar sense imatge</button>
+            <button type="button" class="demo-mini-btn" id="demoUnlockAllBtn">Desbloquejar tots</button>
+            <button type="button" class="demo-mini-btn" id="demoLockAllBtn">Bloquejar tots</button>
+            <button type="button" class="demo-mini-btn" id="demoCloseAllBtn">Tancar oberts</button>
+          </div>
+        </div>
+        <div class="demo-day-pills" id="demoDayPills" role="group" aria-label="Bloqueig per dia"></div>
+      </div>
+      <div class="calendar-frame">
+        <div class="calendar" id="calendar" role="list"></div>
+      </div>
+      <p class="calendar-hint" id="calendarHint">Toca una finestreta disponible per aixecar-la.</p>
+    </section>
+
+    <footer class="footer">
+      <p id="footerNote">Fet amb estima per a tu.</p>
+    </footer>
+  </main>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button type="button" class="modal-close" data-close aria-label="Tancar">×</button>
+      <p class="modal-day" id="modalDay">Dia 1</p>
+      <div class="modal-spotlight">
+        <div class="modal-aura" aria-hidden="true">
+          <svg class="modal-aura-rays" viewBox="0 0 200 200" focusable="false">
+            <circle class="aura-core" cx="100" cy="100" r="54" />
+            <circle class="aura-ring" cx="100" cy="100" r="68" fill="none" />
+            <g class="aura-spokes" fill="none" stroke-linecap="round">
+              <line x1="100" y1="100" x2="100" y2="12" />
+              <line x1="100" y1="100" x2="148" y2="22" />
+              <line x1="100" y1="100" x2="178" y2="52" />
+              <line x1="100" y1="100" x2="188" y2="100" />
+              <line x1="100" y1="100" x2="178" y2="148" />
+              <line x1="100" y1="100" x2="148" y2="178" />
+              <line x1="100" y1="100" x2="100" y2="188" />
+              <line x1="100" y1="100" x2="52" y2="178" />
+              <line x1="100" y1="100" x2="22" y2="148" />
+              <line x1="100" y1="100" x2="12" y2="100" />
+              <line x1="100" y1="100" x2="22" y2="52" />
+              <line x1="100" y1="100" x2="52" y2="22" />
+            </g>
+            <g class="aura-sparkles" fill="#f0c9a0">
+              <path d="M34 58 l2.2 5.4 5.8 1-5.2 3.2 1.4 5.8-5.2-3.4-5.2 3.4 1.4-5.8-5.2-3.2 5.8-1z" />
+              <path d="M162 46 l1.6 4 4.2.7-3.8 2.4 1 4.2-3.8-2.5-3.8 2.5 1-4.2-3.8-2.4 4.2-.7z" />
+              <path d="M156 148 l1.8 4.4 4.6.8-4.2 2.6 1.2 4.6-4.2-2.7-4.2 2.7 1.2-4.6-4.2-2.6 4.6-.8z" />
+              <path d="M48 150 l1.4 3.4 3.6.6-3.2 2 .8 3.6-3.2-2.1-3.2 2.1.8-3.6-3.2-2 3.6-.6z" />
+            </g>
+          </svg>
+        </div>
+        <div class="modal-burst" id="modalBurst" aria-hidden="true"></div>
+        <div class="modal-choices" id="modalChoices" hidden role="group" aria-label="Escull una carta per descobrir el regal">
+          <button type="button" class="choice-card" data-choice="0" aria-label="Opció A: Carta misteriosa esquerra">
+            <span class="choice-card-inner">
+              <span class="choice-card-badge">Opció A</span>
+              <span class="choice-card-art" aria-hidden="true"></span>
+              <span class="choice-card-cta">Tria'm</span>
+            </span>
+          </button>
+          <button type="button" class="choice-card" data-choice="1" aria-label="Opció B: Carta misteriosa dreta">
+            <span class="choice-card-inner">
+              <span class="choice-card-badge">Opció B</span>
+              <span class="choice-card-art" aria-hidden="true"></span>
+              <span class="choice-card-cta">Tria'm</span>
+            </span>
+          </button>
+        </div>
+        <div class="modal-media" id="modalMedia" hidden>
+          <img id="modalImage" alt="" />
+          <div class="modal-emblem-wrap" id="modalEmblem" hidden></div>
+          <span class="modal-reveal-hint" id="modalRevealHint" hidden>Toca per descobrir</span>
+        </div>
+        <h2 class="modal-title" id="modalTitle">Premi</h2>
+      </div>
+      <p class="modal-detail" id="modalDetail"></p>
+      <p class="modal-note" id="modalNote"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-story" id="modalShareStory" hidden>
+          <svg class="btn-story-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2" />
+            <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2" />
+            <circle cx="17.3" cy="6.7" r="1.25" fill="currentColor" />
+          </svg>
+          <span id="modalShareStoryLabel">Pujar a Instagram Stories</span>
+        </button>
+        <button type="button" class="btn btn-primary" data-close>Tancar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
