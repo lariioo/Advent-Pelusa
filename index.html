@@ -19,6 +19,43 @@
     <div class="snow" id="snow"></div>
   </div>
 
+  <div class="welcome-curtain" id="welcomeCurtain" hidden>
+    <div class="curtain-backdrop"></div>
+    <div class="curtain-stage" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+      <div class="curtain-card">
+        <span class="curtain-badge">✦ Benvinguda, Pelusa ✦</span>
+        <h2 class="curtain-title" id="welcomeTitle">Un calendari d'advent molt especial</h2>
+        <div class="curtain-emblem" aria-hidden="true">
+          <svg viewBox="0 0 64 64" focusable="false">
+            <g stroke="#2b2826" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="32" cy="34" r="24" fill="rgba(240, 201, 160, 0.16)" stroke="rgba(240, 201, 160, 0.5)" stroke-width="1.6" stroke-dasharray="4 4" />
+              <rect x="14" y="30" width="36" height="23" rx="4" fill="#f2ebe0" />
+              <rect x="11" y="23" width="42" height="9" rx="3" fill="#e8c59e" />
+              <rect x="28.5" y="23" width="7" height="30" fill="#c95d53" />
+              <path d="M32 23 C24 23 19.5 17.5 23 14 C26 11 31 15.5 32 23 Z M32 23 C40 23 44.5 17.5 41 14 C38 11 33 15.5 32 23 Z" fill="#c95d53" />
+            </g>
+          </svg>
+        </div>
+        <div class="curtain-body">
+          <p>
+            Això és un <strong>calendari d'advent especial</strong>: durarà <strong>24 dies</strong> com tots els calendaris d'advent, però és més especial perquè pot contenir <strong>regals importants</strong>.
+          </p>
+          <p class="curtain-note">
+            Aquests regals són <strong>«adelants» dels regals de Nadal</strong>; per tant, no hi haurà regals els dies <strong>25 de desembre</strong> (Pare Noel) i <strong>6 de gener</strong> (Reis).
+          </p>
+        </div>
+        <button type="button" class="btn btn-primary curtain-cta" id="welcomeCloseBtn">Entesos, obrir el calendari!</button>
+      </div>
+    </div>
+    <div class="curtain-valance" aria-hidden="true"></div>
+    <div class="curtain-panel curtain-panel-left" aria-hidden="true">
+      <div class="curtain-trim"></div>
+    </div>
+    <div class="curtain-panel curtain-panel-right" aria-hidden="true">
+      <div class="curtain-trim"></div>
+    </div>
+  </div>
+
   <main class="shell">
     <header class="hero">
       <p class="hero-kicker" id="heroKicker">Advent</p>
@@ -58,6 +95,7 @@
         <div class="demo-row demo-locks-header">
           <span class="demo-label">Desbloquejats (toca un número per bloquejar / desbloquejar):</span>
           <div class="demo-quick-actions">
+            <button type="button" class="demo-mini-btn" id="demoShowIntroBtn">Veure cortina intro</button>
             <button type="button" class="demo-mini-btn" id="demoLockNoImgBtn">Bloquejar sense imatge</button>
             <button type="button" class="demo-mini-btn" id="demoUnlockAllBtn">Desbloquejar tots</button>
             <button type="button" class="demo-mini-btn" id="demoLockAllBtn">Bloquejar tots</button>

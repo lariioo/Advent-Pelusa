@@ -160,6 +160,8 @@ body {
 .btn {
   appearance: none;
   border: 0;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
   cursor: pointer;
   font-family: var(--font-body);
   font-weight: 600;
@@ -167,6 +169,10 @@ body {
   border-radius: 999px;
   padding: 0.85rem 1.4rem;
   transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--honey), 0 3px 0 var(--ink);
 }
 
 .btn:hover {
@@ -1109,6 +1115,8 @@ body {
   right: 0.75rem;
   z-index: 4;
   border: 0;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
   background: rgba(18, 28, 28, 0.45);
   width: 2rem;
   height: 2rem;
@@ -1946,8 +1954,265 @@ body {
   flex: 0 0 auto;
 }
 
-body.is-modal-open {
+body.is-modal-open,
+body.is-curtain-open {
   overflow: hidden;
+}
+
+/* Cortina vermella de benvinguda (primera vegada que s'entra a la web) */
+.welcome-curtain[hidden] {
+  display: none;
+}
+
+.welcome-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  overflow: hidden;
+}
+
+.curtain-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 18, 20, 0.78);
+  backdrop-filter: blur(5px);
+  transition: opacity 0.48s ease;
+}
+
+.curtain-valance {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 28px;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #4a1210 0%, #7d1f1b 68%, #591411 100%);
+  border-bottom: 3px solid var(--honey);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.65),
+    inset 0 -3px 6px rgba(232, 197, 158, 0.25);
+  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.45s ease;
+}
+
+.curtain-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 51.5%;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, transparent 18%, transparent 82%, rgba(0, 0, 0, 0.48) 100%),
+    repeating-linear-gradient(
+      90deg,
+      #8f241f 0px,
+      #b5332d 22px,
+      #781b17 44px,
+      #54110e 58px,
+      #8f241f 76px
+    );
+  box-shadow: 0 0 50px rgba(0, 0, 0, 0.75);
+  will-change: transform;
+  transition:
+    transform 1.25s cubic-bezier(0.68, 0, 0.22, 1),
+    opacity 0.45s ease;
+}
+
+.curtain-panel-left {
+  left: 0;
+  transform-origin: top left;
+  border-right: 3px solid var(--honey);
+}
+
+.curtain-panel-right {
+  right: 0;
+  transform-origin: top right;
+  border-left: 3px solid var(--honey);
+}
+
+.curtain-trim {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  background: repeating-linear-gradient(
+    180deg,
+    var(--honey) 0 10px,
+    #a87948 10px 20px
+  );
+  opacity: 0.85;
+  box-shadow: inset 0 0 4px rgba(20, 12, 10, 0.6);
+}
+
+.curtain-panel-left .curtain-trim {
+  right: 0;
+}
+
+.curtain-panel-right .curtain-trim {
+  left: 0;
+}
+
+.welcome-curtain.is-opening .curtain-panel-left {
+  transform: translateX(-86%) skewX(-3deg) scaleX(0.88);
+}
+
+.welcome-curtain.is-opening .curtain-panel-right {
+  transform: translateX(86%) skewX(3deg) scaleX(0.88);
+}
+
+.curtain-stage {
+  position: relative;
+  z-index: 2;
+  width: min(460px, 100%);
+  max-height: calc(100dvh - 3rem);
+  display: grid;
+  place-items: center;
+}
+
+.curtain-card {
+  position: relative;
+  width: 100%;
+  max-height: calc(100dvh - 3.5rem);
+  overflow-y: auto;
+  border-radius: 1.45rem;
+  padding: 1.75rem 1.5rem 1.55rem;
+  background:
+    radial-gradient(circle at 50% 24%, rgba(240, 201, 160, 0.26) 0%, rgba(240, 201, 160, 0.06) 52%, transparent 78%),
+    linear-gradient(180deg, #324745 0%, #1d2a29 100%);
+  border: 2.5px solid var(--ink);
+  box-shadow:
+    0 26px 70px rgba(0, 0, 0, 0.68),
+    0 0 48px rgba(232, 197, 158, 0.22),
+    inset 0 0 0 1.5px rgba(242, 235, 224, 0.22);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(18px) scale(0.92);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1.25, 0.36, 1) 0.32s,
+    transform 0.65s cubic-bezier(0.22, 1.25, 0.36, 1) 0.32s;
+}
+
+.welcome-curtain.is-opening .curtain-card {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.welcome-curtain.is-dismissing .curtain-card {
+  opacity: 0;
+  transform: translateY(12px) scale(0.94);
+  transition-delay: 0s;
+  transition-duration: 0.36s;
+}
+
+.welcome-curtain.is-dismissing .curtain-backdrop,
+.welcome-curtain.is-dismissing .curtain-valance {
+  opacity: 0;
+}
+
+.welcome-curtain.is-dismissing .curtain-valance {
+  transform: translateY(-100%);
+}
+
+.welcome-curtain.is-dismissing .curtain-panel-left {
+  transform: translateX(-106%);
+  opacity: 0;
+  transition-duration: 0.45s;
+}
+
+.welcome-curtain.is-dismissing .curtain-panel-right {
+  transform: translateX(106%);
+  opacity: 0;
+  transition-duration: 0.45s;
+}
+
+.curtain-badge {
+  display: inline-block;
+  margin: 0 0 0.65rem;
+  padding: 0.26rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(138, 36, 31, 0.45);
+  border: 1px solid rgba(232, 197, 158, 0.48);
+  color: var(--honey);
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.curtain-title {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 5vw, 1.95rem);
+  line-height: 1.12;
+  color: var(--foam);
+  text-shadow: 0 3px 16px rgba(10, 14, 14, 0.6);
+}
+
+.curtain-emblem {
+  width: 78px;
+  height: 78px;
+  margin: 0.25rem auto 0.7rem;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 8px 14px rgba(10, 14, 14, 0.45));
+  animation: modalHeroLevitate 3.2s ease-in-out infinite;
+}
+
+.curtain-emblem svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.curtain-body {
+  text-align: left;
+  color: var(--foam-dim);
+  font-size: 0.98rem;
+  line-height: 1.55;
+  margin: 0 0 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.curtain-body p {
+  margin: 0;
+}
+
+.curtain-body strong {
+  color: var(--foam);
+  font-weight: 600;
+}
+
+.curtain-note {
+  padding: 0.75rem 0.95rem;
+  border-radius: 0.9rem;
+  background: rgba(140, 42, 37, 0.26);
+  border: 1.5px dashed rgba(232, 197, 158, 0.45);
+  color: var(--honey);
+}
+
+.curtain-note strong {
+  color: #fff6e8;
+}
+
+.curtain-cta {
+  width: 100%;
+  max-width: 300px;
+  background: var(--honey);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.curtain-cta:hover {
+  background: #fff4e4;
 }
 
 @media (max-width: 720px) {
@@ -2099,6 +2364,22 @@ body.is-modal-open {
 
   .modal-media img {
     max-height: 175px;
+  }
+
+  .welcome-curtain {
+    padding: 0.85rem;
+  }
+
+  .curtain-card {
+    padding: 1.35rem 1.15rem 1.25rem;
+  }
+
+  .welcome-curtain.is-opening .curtain-panel-left {
+    transform: translateX(-92%) skewX(-2deg) scaleX(0.85);
+  }
+
+  .welcome-curtain.is-opening .curtain-panel-right {
+    transform: translateX(92%) skewX(2deg) scaleX(0.85);
   }
 }
 

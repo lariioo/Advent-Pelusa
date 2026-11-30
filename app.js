@@ -1,8 +1,12 @@
 const STORAGE_OPENED = "pelusa-opened-days";
 const STORAGE_REVEALED = "pelusa-revealed-days";
 const STORAGE_PICKED = "pelusa-picked-days";
+const STORAGE_WELCOME_SEEN = "pelusa-welcome-seen";
 
 const calendarEl = document.getElementById("calendar");
+const welcomeCurtain = document.getElementById("welcomeCurtain");
+const welcomeCloseBtn = document.getElementById("welcomeCloseBtn");
+const demoShowIntroBtn = document.getElementById("demoShowIntroBtn");
 const statusPill = document.getElementById("statusPill");
 const calendarHint = document.getElementById("calendarHint");
 const modal = document.getElementById("modal");
@@ -1128,6 +1132,61 @@ function boopPrizeMedia() {
   );
 }
 
+function hasSeenWelcomeCurtain() {
+  try {
+    return localStorage.getItem(STORAGE_WELCOME_SEEN) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markWelcomeCurtainSeen() {
+  try {
+    localStorage.setItem(STORAGE_WELCOME_SEEN, "1");
+  } catch {
+    // Ignorar si localStorage no està disponible
+  }
+}
+
+function showWelcomeCurtain({ force = false } = {}) {
+  if (!welcomeCurtain) return;
+  if (!force && hasSeenWelcomeCurtain()) return;
+
+  welcomeCurtain.classList.remove("is-opening", "is-dismissing");
+  welcomeCurtain.hidden = false;
+  document.body.classList.add("is-curtain-open");
+
+  if (prefersReducedMotion()) {
+    welcomeCurtain.classList.add("is-opening");
+    return;
+  }
+
+  // Petita pausa amb la cortina tancada abans d'obrir-se
+  window.setTimeout(() => {
+    if (welcomeCurtain.hidden) return;
+    welcomeCurtain.classList.add("is-opening");
+  }, 240);
+}
+
+function closeWelcomeCurtain() {
+  if (!welcomeCurtain || welcomeCurtain.hidden || welcomeCurtain.classList.contains("is-dismissing")) return;
+  markWelcomeCurtainSeen();
+
+  if (prefersReducedMotion()) {
+    welcomeCurtain.hidden = true;
+    welcomeCurtain.classList.remove("is-opening", "is-dismissing");
+    document.body.classList.remove("is-curtain-open");
+    return;
+  }
+
+  welcomeCurtain.classList.add("is-dismissing");
+  window.setTimeout(() => {
+    welcomeCurtain.hidden = true;
+    welcomeCurtain.classList.remove("is-opening", "is-dismissing");
+    document.body.classList.remove("is-curtain-open");
+  }, 460);
+}
+
 function wireUi() {
   // Bloquear zoom con pellizco (pinch) y doble toque rápido en iOS Safari / Android
   document.addEventListener(
@@ -1190,7 +1249,22 @@ function wireUi() {
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !modal.hidden) closeModal();
+    if (e.key === "Escape") {
+      if (welcomeCurtain && !welcomeCurtain.hidden) {
+        closeWelcomeCurtain();
+      } else if (!modal.hidden) {
+        closeModal();
+      }
+    }
+  });
+
+  welcomeCloseBtn?.addEventListener("click", () => {
+    closeWelcomeCurtain();
+  });
+
+  demoShowIntroBtn?.addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_WELCOME_SEEN);
+    showWelcomeCurtain({ force: true });
   });
 
   mobileMediaQuery.addEventListener("change", () => {
@@ -1201,12 +1275,14 @@ function wireUi() {
     localStorage.removeItem(STORAGE_OPENED);
     localStorage.removeItem(STORAGE_REVEALED);
     localStorage.removeItem(STORAGE_PICKED);
+    localStorage.removeItem(STORAGE_WELCOME_SEEN);
     openingDay = null;
     demoSimDay = null;
     demoUnlockedSet.clear();
     for (let d = 1; d <= 24; d += 1) demoUnlockedSet.add(d);
     if (!modal.hidden) closeModal();
     renderCalendar();
+    showWelcomeCurtain({ force: true });
     calendarHint.textContent = "Progrés reiniciat. Ja pots tornar a obrir els dies!";
   });
 
@@ -1314,7 +1390,15 @@ function preloadPrizeImages() {
 let lastPerkedDay = null;
 
 function triggerRandomOpenedPerk() {
-  if (prefersReducedMotion() || document.hidden || !modal.hidden || openingDay !== null) return;
+  if (
+    prefersReducedMotion() ||
+    document.hidden ||
+    !modal.hidden ||
+    (welcomeCurtain && !welcomeCurtain.hidden) ||
+    openingDay !== null
+  ) {
+    return;
+  }
 
   const candidates = Array.from(
     calendarEl.querySelectorAll(".day.is-open:not(.is-opening):not(.is-mystery-pending):not(.is-perking)")
@@ -1372,6 +1456,7 @@ async function init() {
     demoPanel.hidden = !demoActive;
   }
   renderCalendar();
+  showWelcomeCurtain();
   startOpenedPerkLoop();
 }
 
