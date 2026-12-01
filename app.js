@@ -175,6 +175,13 @@ function mainImageFor(prize) {
   return typeof prize?.image === "string" ? prize.image.trim() : "";
 }
 
+function storyImageFor(prize) {
+  if (typeof prize?.storyImage === "string" && prize.storyImage.trim()) {
+    return prize.storyImage.trim();
+  }
+  return mainImageFor(prize);
+}
+
 function isChoicePending(day, prize) {
   return Boolean(prize?.pickOne) && !loadPicked().includes(day);
 }
@@ -912,12 +919,12 @@ function chooseMysteryCard(pickedCard) {
 async function sharePrizeImageToStory() {
   if (!currentModalPrize || !modalShareStoryBtn) return;
 
-  const imagePath = mainImageFor(currentModalPrize);
+  const imagePath = storyImageFor(currentModalPrize);
   const defaultLabel = "Pujar a Instagram Stories";
 
   if (!imagePath) {
     if (modalShareStoryLabel) {
-      modalShareStoryLabel.textContent = "Afegeix la imatge a assets/prizes/collage.png";
+      modalShareStoryLabel.textContent = "Afegeix la imatge a assets/prizes/collage_story.png";
     }
     return;
   }
@@ -943,7 +950,7 @@ async function sharePrizeImageToStory() {
             ? "image/webp"
             : "image/png";
 
-    const fileName = `pelusa-dia-${currentModalDay || 12}.${ext === "jpeg" ? "jpg" : ext}`;
+    const fileName = `collage.${ext === "jpeg" ? "jpg" : ext}`;
     const file = new File([blob], fileName, { type: mimeType });
 
     if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
@@ -974,7 +981,7 @@ async function sharePrizeImageToStory() {
     } else {
       console.warn("No s'ha pogut carregar o compartir la imatge:", err);
       if (modalShareStoryLabel) {
-        modalShareStoryLabel.textContent = "Falta posar assets/prizes/collage.png";
+        modalShareStoryLabel.textContent = `Falta posar ${imagePath}`;
       }
     }
   } finally {

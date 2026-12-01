@@ -32,8 +32,7 @@
       "detail": "Espai de veritat per a fotos, series i caos digital.",
       "note": "1TB de «mira, recordes això?».",
       "mysteryImage": "assets/prizes/disc_.png",
-      "image": "assets/prizes/disc.png",
-      "pickOne": true
+      "image": "assets/prizes/disc.png"
     },
     {
       "day": 4,
@@ -98,7 +97,9 @@
       "title": "Collage",
       "detail": "Collage de fotos. Recorda: no és el lloc, és la companyia.",
       "note": "Moments que queden per sempre. I que es poden penjar a la paret.",
+      "mysteryImage": "assets/prizes/collage_.png",
       "image": "assets/prizes/collage.png",
+      "storyImage": "assets/prizes/collage_story.png",
       "shareToStories": true
     },
     {
@@ -106,7 +107,7 @@
       "title": "Mini Doritos",
       "detail": "mini Doritos. Impossible resistir-se.",
       "note": "Perquè el salat també és un plaer.",
-      "image": ""
+      "image": "assets/prizes/doritos.png"
     },
     {
       "day": 14,
@@ -120,7 +121,7 @@
       "title": "Huesitos ×2",
       "detail": "Huesitos x2. No es Kinder, però és xocolata.",
       "note": "Xocolata + galeta = felicitat. I si és doble, millor.",
-      "image": ""
+      "image": "assets/prizes/huesitos.png"
     },
     {
       "day": 16,
@@ -148,7 +149,7 @@
       "title": "Skin care",
       "detail": "Mascareta facial + eye patch.",
       "note": "Skin care per a moments de calma. Relaxa't i gaudeix.",
-      "image": ""
+      "image": "assets/prizes/skin_care.png"
     },
     {
       "day": 20,
@@ -173,10 +174,10 @@
     },
     {
       "day": 23,
-      "title": "Combo xocolata",
-      "detail": "Combo xocolata. Una selecció de xocolates per a un dia dolç.",
+      "title": "Combo dolç",
+      "detail": "Combo de dolços. Una selecció de xocolates i llaminadures per a un dia dolç.",
       "note": "Perquè el dolç sempre és una bona idea.",
-      "image": ""
+      "image": "assets/prizes/combo.png"
     },
     {
       "day": 24,
