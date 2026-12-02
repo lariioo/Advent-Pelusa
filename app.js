@@ -3,6 +3,9 @@ const STORAGE_REVEALED = "pelusa-revealed-days";
 const STORAGE_PICKED = "pelusa-picked-days";
 const STORAGE_WELCOME_SEEN = "pelusa-welcome-seen";
 
+/** Dies d'antiguitat abans d'obrir i desvelar automàticament (2 = avui i ahir depenen de la caché) */
+const AUTO_OPEN_GRACE_DAYS = 2;
+
 const calendarEl = document.getElementById("calendar");
 const welcomeCurtain = document.getElementById("welcomeCurtain");
 const welcomeCloseBtn = document.getElementById("welcomeCloseBtn");
@@ -140,7 +143,11 @@ function loadDayList(key) {
 }
 
 function saveDayList(key, days) {
-  localStorage.setItem(key, JSON.stringify([...new Set(days)].sort((a, b) => a - b)));
+  try {
+    localStorage.setItem(key, JSON.stringify([...new Set(days)].sort((a, b) => a - b)));
+  } catch {
+    // Ignorar si localStorage no està disponible
+  }
 }
 
 function loadOpened() {
@@ -183,10 +190,12 @@ function storyImageFor(prize) {
 }
 
 function isChoicePending(day, prize) {
+  if (isAutoOpenedDay(day)) return false;
   return Boolean(prize?.pickOne) && !loadPicked().includes(day);
 }
 
 function isMysteryPending(day, prize) {
+  if (isAutoOpenedDay(day)) return false;
   return Boolean(mysteryImageFor(prize)) && !loadRevealed().includes(day);
 }
 
@@ -237,6 +246,32 @@ function canOpenDay(dayNumber, meta) {
   if (now.year < year) return false;
   if (now.month < 12) return false;
   return dayNumber <= now.day;
+}
+
+function isAutoOpenedDay(dayNumber, meta = data?.meta) {
+  if (!meta) return false;
+  if (isDemoActive(meta)) {
+    return (
+      Boolean(demoAutoOpenPrev?.checked) &&
+      demoSimDay !== null &&
+      demoSimDay >= 1 &&
+      demoSimDay <= 24 &&
+      dayNumber <= demoSimDay - AUTO_OPEN_GRACE_DAYS
+    );
+  }
+
+  const now = madridParts();
+  const year = Number(meta.year) || now.year;
+
+  if (now.year > year) return true;
+  if (now.year < year) return false;
+  if (now.month < 12) return false;
+  return dayNumber <= now.day - AUTO_OPEN_GRACE_DAYS;
+}
+
+function isDayOpen(dayNumber, meta = data?.meta, opened = loadOpened()) {
+  if (!canOpenDay(dayNumber, meta)) return false;
+  return isAutoOpenedDay(dayNumber, meta) || opened.includes(dayNumber);
 }
 
 function isTodayDay(dayNumber, meta) {
@@ -464,7 +499,7 @@ function renderCalendar() {
   order.forEach((day, slotIndex) => {
     const { col, row, w, h } = slotGeometry(slotIndex);
     const openable = canOpenDay(day, meta);
-    const isOpen = openable && opened.includes(day);
+    const isOpen = isDayOpen(day, meta, opened);
     const prize = prizeFor(day);
 
     const btn = document.createElement("button");
@@ -522,7 +557,7 @@ function updateStatus() {
   const year = Number(meta.year) || now.year;
   const opened = loadOpened();
   const available = Array.from({ length: 24 }, (_, i) => i + 1).filter((d) => canOpenDay(d, meta));
-  const openedAvailable = opened.filter((d) => canOpenDay(d, meta));
+  const openedAvailable = available.filter((d) => isDayOpen(d, meta, opened));
 
   let message;
   if (isDemoActive(meta)) {
@@ -545,8 +580,10 @@ function updateStatus() {
 
   if (available.length === 0) {
     calendarHint.textContent = "Les finestretes continuen tancades fins a l'1 de desembre. Paciència, Pelusa.";
+  } else if (openedAvailable.length < available.length) {
+    calendarHint.textContent = "Toca una finestreta disponible per aixecar-la.";
   } else {
-    calendarHint.textContent = "Toca una finestreta disponible per aixecar-la. El teu progrés es guarda en aquest dispositiu.";
+    calendarHint.textContent = "Toca qualsevol finestreta oberta per tornar a veure el regal.";
   }
 
   syncDemoPanelUi();
@@ -602,8 +639,7 @@ function applyDemoSimulatedDay(sliderVal) {
     demoUnlockedSet.clear();
     for (let d = 1; d <= val; d += 1) demoUnlockedSet.add(d);
     if (demoAutoOpenPrev?.checked) {
-      const prevDays = Array.from({ length: val - 1 }, (_, i) => i + 1);
-      saveOpened(prevDays);
+      saveOpened([]);
     }
   } else {
     demoSimDay = null;
@@ -654,7 +690,7 @@ function onDayClick(day) {
 
   const prize = prizeFor(day);
   const opened = loadOpened();
-  const already = opened.includes(day);
+  const already = isDayOpen(day, meta, opened);
   const cell = calendarEl.querySelector(`[data-day="${day}"]`);
 
   if (!already) {
@@ -1283,6 +1319,7 @@ function wireUi() {
     localStorage.removeItem(STORAGE_REVEALED);
     localStorage.removeItem(STORAGE_PICKED);
     localStorage.removeItem(STORAGE_WELCOME_SEEN);
+    if (demoAutoOpenPrev) demoAutoOpenPrev.checked = true;
     openingDay = null;
     demoSimDay = null;
     demoUnlockedSet.clear();
@@ -1346,6 +1383,9 @@ function wireUi() {
     localStorage.removeItem(STORAGE_OPENED);
     localStorage.removeItem(STORAGE_REVEALED);
     localStorage.removeItem(STORAGE_PICKED);
+    if (demoAutoOpenPrev && demoSimDay !== null) {
+      demoAutoOpenPrev.checked = false;
+    }
     openingDay = null;
     if (!modal.hidden) closeModal();
     renderCalendar();
