@@ -7,6 +7,9 @@ const calendarEl = document.getElementById("calendar");
 const welcomeCurtain = document.getElementById("welcomeCurtain");
 const welcomeCloseBtn = document.getElementById("welcomeCloseBtn");
 const demoShowIntroBtn = document.getElementById("demoShowIntroBtn");
+const demoShowCurtainOnlyBtn = document.getElementById("demoShowCurtainOnlyBtn");
+const demoOpenAllBtn = document.getElementById("demoOpenAllBtn");
+const demoResetMysteriesBtn = document.getElementById("demoResetMysteriesBtn");
 const statusPill = document.getElementById("statusPill");
 const calendarHint = document.getElementById("calendarHint");
 const modal = document.getElementById("modal");
@@ -1206,12 +1209,12 @@ function prepareInitialCurtain() {
   }
 }
 
-function showWelcomeCurtain({ force = false } = {}) {
+function showWelcomeCurtain({ force = false, curtainOnly = null } = {}) {
   if (!welcomeCurtain) return;
   clearCurtainTimers();
 
-  const curtainOnly = !force && hasSeenWelcomeCurtain();
-  if (curtainOnly) {
+  const isCurtainOnly = curtainOnly ?? (!force && hasSeenWelcomeCurtain());
+  if (isCurtainOnly) {
     if (prefersReducedMotion()) {
       hideCurtainImmediately();
       return;
@@ -1347,6 +1350,28 @@ function wireUi() {
   demoShowIntroBtn?.addEventListener("click", () => {
     localStorage.removeItem(STORAGE_WELCOME_SEEN);
     showWelcomeCurtain({ force: true });
+  });
+
+  demoShowCurtainOnlyBtn?.addEventListener("click", () => {
+    showWelcomeCurtain({ curtainOnly: true });
+  });
+
+  demoOpenAllBtn?.addEventListener("click", () => {
+    if (demoUnlockedSet.size === 0) {
+      demoSimDay = null;
+      for (let d = 1; d <= 24; d += 1) demoUnlockedSet.add(d);
+    }
+    saveOpened([...demoUnlockedSet]);
+    openingDay = null;
+    if (!modal.hidden) closeModal();
+    renderCalendar();
+  });
+
+  demoResetMysteriesBtn?.addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_REVEALED);
+    localStorage.removeItem(STORAGE_PICKED);
+    if (!modal.hidden) closeModal();
+    renderCalendar();
   });
 
   mobileMediaQuery.addEventListener("change", () => {
