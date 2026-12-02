@@ -1075,16 +1075,26 @@ function setModalOriginFromCell(cell) {
   modalCard.style.setProperty("--from-scale", "0.22");
 }
 
+let modalCelebrateTimer = null;
+
 function openModal(day, prize, sourceCell = null, { isFirstOpen = false } = {}) {
   isRevealingMystery = false;
   mysteryClicks = 0;
   currentModalDay = day;
   currentModalPrize = prize;
+  if (modalCelebrateTimer) {
+    window.clearTimeout(modalCelebrateTimer);
+    modalCelebrateTimer = null;
+  }
   if (modalCard) {
     modalCard.dataset.tint = String((day - 1) % 6);
     modalCard.classList.remove("is-celebrating");
     void modalCard.offsetWidth;
     modalCard.classList.add("is-celebrating");
+    modalCelebrateTimer = window.setTimeout(() => {
+      modalCard.classList.remove("is-celebrating");
+      modalCelebrateTimer = null;
+    }, 900);
   }
   modalSpotlight?.classList.remove("is-revealing", "is-charging", "is-card-flipping");
   if (modalBurst) modalBurst.innerHTML = "";
@@ -1092,6 +1102,7 @@ function openModal(day, prize, sourceCell = null, { isFirstOpen = false } = {}) 
   setModalOriginFromCell(sourceCell || calendarEl.querySelector(`[data-day="${day}"]`));
 
   modal.hidden = false;
+  modal.scrollTop = 0;
   document.body.classList.add("is-modal-open");
 
   if (!isAnySecretPending(day, prize)) {
@@ -1112,6 +1123,10 @@ function openModal(day, prize, sourceCell = null, { isFirstOpen = false } = {}) 
 }
 
 function closeModal() {
+  if (modalCelebrateTimer) {
+    window.clearTimeout(modalCelebrateTimer);
+    modalCelebrateTimer = null;
+  }
   isRevealingMystery = false;
   mysteryClicks = 0;
   modal.hidden = true;
