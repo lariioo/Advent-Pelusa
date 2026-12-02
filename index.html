@@ -65,45 +65,10 @@
       <div class="cta-row">
         <button type="button" class="btn btn-primary" id="scrollToCalendar">Obrir el calendari</button>
         <p class="status-pill" id="statusPill" aria-live="polite">Carregant…</p>
-        <button type="button" class="btn btn-ghost" id="resetDemoProgress" hidden>Reiniciar demo</button>
       </div>
     </header>
 
     <section class="calendar-section" id="calendario" aria-label="Calendari d'advent">
-      <div class="demo-panel" id="demoPanel" hidden aria-label="Controls de prova (Demo)">
-        <div class="demo-row demo-sim-row">
-          <span class="demo-label">Simular dia:</span>
-          <div class="demo-stepper">
-            <button type="button" class="demo-step-btn" id="demoPrevDay" aria-label="Dia anterior">◀</button>
-            <strong class="demo-day-readout" id="demoDayReadout">Tots desbloquejats</strong>
-            <button type="button" class="demo-step-btn" id="demoNextDay" aria-label="Dia següent">▶</button>
-          </div>
-          <input
-            type="range"
-            class="demo-slider"
-            id="demoDaySlider"
-            min="0"
-            max="25"
-            value="25"
-            aria-label="Simular dia de desembre"
-          />
-          <label class="demo-auto-check">
-            <input type="checkbox" id="demoAutoOpenPrev" checked />
-            <span>Obrir dies anteriors</span>
-          </label>
-        </div>
-        <div class="demo-row demo-locks-header">
-          <span class="demo-label">Desbloquejats (toca un número per bloquejar / desbloquejar):</span>
-          <div class="demo-quick-actions">
-            <button type="button" class="demo-mini-btn" id="demoShowIntroBtn">Veure cortina intro</button>
-            <button type="button" class="demo-mini-btn" id="demoLockNoImgBtn">Bloquejar sense imatge</button>
-            <button type="button" class="demo-mini-btn" id="demoUnlockAllBtn">Desbloquejar tots</button>
-            <button type="button" class="demo-mini-btn" id="demoLockAllBtn">Bloquejar tots</button>
-            <button type="button" class="demo-mini-btn" id="demoCloseAllBtn">Tancar oberts</button>
-          </div>
-        </div>
-        <div class="demo-day-pills" id="demoDayPills" role="group" aria-label="Bloqueig per dia"></div>
-      </div>
       <div class="calendar-frame">
         <div class="calendar" id="calendar" role="list"></div>
       </div>
@@ -113,6 +78,48 @@
     <footer class="footer">
       <p id="footerNote">Fet amb estima per a tu.</p>
     </footer>
+
+    <section class="demo-panel" id="demoPanel" hidden aria-label="Controls de prova (Demo)">
+      <div class="demo-row demo-panel-head">
+        <span class="demo-title">Controls de prova (Demo)</span>
+        <button type="button" class="demo-mini-btn demo-mini-danger" id="resetDemoProgress">Reiniciar demo</button>
+      </div>
+      <div class="demo-row demo-sim-row">
+        <span class="demo-label">Simular dia:</span>
+        <div class="demo-stepper">
+          <button type="button" class="demo-step-btn" id="demoPrevDay" aria-label="Dia anterior">◀</button>
+          <strong class="demo-day-readout" id="demoDayReadout">Tots desbloquejats</strong>
+          <button type="button" class="demo-step-btn" id="demoNextDay" aria-label="Dia següent">▶</button>
+        </div>
+        <input
+          type="range"
+          class="demo-slider"
+          id="demoDaySlider"
+          min="0"
+          max="25"
+          value="25"
+          aria-label="Simular dia de desembre"
+        />
+        <label class="demo-auto-check">
+          <input type="checkbox" id="demoAutoOpenPrev" checked />
+          <span>Obrir dies anteriors</span>
+        </label>
+      </div>
+      <div class="demo-row demo-locks-header">
+        <span class="demo-label">Desbloquejats (toca un número per bloquejar / desbloquejar):</span>
+        <div class="demo-quick-actions">
+          <button type="button" class="demo-mini-btn" id="demoShowIntroBtn">Veure cortina intro</button>
+          <button type="button" class="demo-mini-btn" id="demoShowCurtainOnlyBtn">Veure només cortina</button>
+          <button type="button" class="demo-mini-btn" id="demoOpenAllBtn">Obrir tots</button>
+          <button type="button" class="demo-mini-btn" id="demoCloseAllBtn">Tancar oberts</button>
+          <button type="button" class="demo-mini-btn" id="demoResetMysteriesBtn">Reiniciar misteris</button>
+          <button type="button" class="demo-mini-btn" id="demoLockNoImgBtn">Bloquejar sense imatge</button>
+          <button type="button" class="demo-mini-btn" id="demoUnlockAllBtn">Desbloquejar tots</button>
+          <button type="button" class="demo-mini-btn" id="demoLockAllBtn">Bloquejar tots</button>
+        </div>
+      </div>
+      <div class="demo-day-pills" id="demoDayPills" role="group" aria-label="Bloqueig per dia"></div>
+    </section>
   </main>
 
   <div class="modal" id="modal" hidden>
