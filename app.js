@@ -1170,11 +1170,71 @@ function markWelcomeCurtainSeen() {
   }
 }
 
+let curtainOpenTimer = null;
+let curtainHideTimer = null;
+
+function clearCurtainTimers() {
+  if (curtainOpenTimer) {
+    window.clearTimeout(curtainOpenTimer);
+    curtainOpenTimer = null;
+  }
+  if (curtainHideTimer) {
+    window.clearTimeout(curtainHideTimer);
+    curtainHideTimer = null;
+  }
+}
+
+function hideCurtainImmediately() {
+  clearCurtainTimers();
+  if (!welcomeCurtain) return;
+  welcomeCurtain.hidden = true;
+  welcomeCurtain.classList.remove("is-opening", "is-dismissing", "is-curtain-only");
+  document.body.classList.remove("is-curtain-open");
+}
+
+function prepareInitialCurtain() {
+  if (!welcomeCurtain) return;
+  const seen = hasSeenWelcomeCurtain();
+  if (seen && prefersReducedMotion()) return;
+
+  clearCurtainTimers();
+  welcomeCurtain.classList.remove("is-opening", "is-dismissing");
+  welcomeCurtain.classList.toggle("is-curtain-only", seen);
+  welcomeCurtain.hidden = false;
+  if (!seen) {
+    document.body.classList.add("is-curtain-open");
+  }
+}
+
 function showWelcomeCurtain({ force = false } = {}) {
   if (!welcomeCurtain) return;
-  if (!force && hasSeenWelcomeCurtain()) return;
+  clearCurtainTimers();
 
-  welcomeCurtain.classList.remove("is-opening", "is-dismissing");
+  const curtainOnly = !force && hasSeenWelcomeCurtain();
+  if (curtainOnly) {
+    if (prefersReducedMotion()) {
+      hideCurtainImmediately();
+      return;
+    }
+
+    welcomeCurtain.classList.remove("is-opening", "is-dismissing");
+    welcomeCurtain.classList.add("is-curtain-only");
+    welcomeCurtain.hidden = false;
+    document.body.classList.remove("is-curtain-open");
+    void welcomeCurtain.offsetWidth;
+
+    curtainOpenTimer = window.setTimeout(() => {
+      curtainOpenTimer = null;
+      if (welcomeCurtain.hidden) return;
+      welcomeCurtain.classList.add("is-opening");
+      curtainHideTimer = window.setTimeout(() => {
+        hideCurtainImmediately();
+      }, 1020);
+    }, 80);
+    return;
+  }
+
+  welcomeCurtain.classList.remove("is-opening", "is-dismissing", "is-curtain-only");
   welcomeCurtain.hidden = false;
   document.body.classList.add("is-curtain-open");
 
@@ -1183,8 +1243,11 @@ function showWelcomeCurtain({ force = false } = {}) {
     return;
   }
 
+  void welcomeCurtain.offsetWidth;
+
   // Petita pausa amb la cortina tancada abans d'obrir-se
-  window.setTimeout(() => {
+  curtainOpenTimer = window.setTimeout(() => {
+    curtainOpenTimer = null;
     if (welcomeCurtain.hidden) return;
     welcomeCurtain.classList.add("is-opening");
   }, 240);
@@ -1192,20 +1255,17 @@ function showWelcomeCurtain({ force = false } = {}) {
 
 function closeWelcomeCurtain() {
   if (!welcomeCurtain || welcomeCurtain.hidden || welcomeCurtain.classList.contains("is-dismissing")) return;
+  clearCurtainTimers();
   markWelcomeCurtainSeen();
 
   if (prefersReducedMotion()) {
-    welcomeCurtain.hidden = true;
-    welcomeCurtain.classList.remove("is-opening", "is-dismissing");
-    document.body.classList.remove("is-curtain-open");
+    hideCurtainImmediately();
     return;
   }
 
   welcomeCurtain.classList.add("is-dismissing");
-  window.setTimeout(() => {
-    welcomeCurtain.hidden = true;
-    welcomeCurtain.classList.remove("is-opening", "is-dismissing");
-    document.body.classList.remove("is-curtain-open");
+  curtainHideTimer = window.setTimeout(() => {
+    hideCurtainImmediately();
   }, 460);
 }
 
@@ -1272,7 +1332,7 @@ function wireUi() {
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      if (welcomeCurtain && !welcomeCurtain.hidden) {
+      if (welcomeCurtain && !welcomeCurtain.hidden && !welcomeCurtain.classList.contains("is-curtain-only")) {
         closeWelcomeCurtain();
       } else if (!modal.hidden) {
         closeModal();
@@ -1454,6 +1514,7 @@ function startOpenedPerkLoop() {
 }
 
 async function init() {
+  prepareInitialCurtain();
   wireUi();
   makeSnow();
 
@@ -1462,6 +1523,7 @@ async function init() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     data = await res.json();
   } catch (err) {
+    hideCurtainImmediately();
     statusPill.textContent = "No s'ha pogut carregar prizes.json";
     calendarHint.textContent = "Revisa que el fitxer prizes.json estigui al costat d'index.html.";
     console.error(err);

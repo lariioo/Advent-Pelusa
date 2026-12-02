@@ -2148,6 +2148,52 @@ body.is-curtain-open {
   transition-duration: 0.45s;
 }
 
+/* Mode només cortina (visites posteriors: obertura ràpida sense modal ni bloqueig) */
+.welcome-curtain.is-curtain-only {
+  pointer-events: none;
+}
+
+.welcome-curtain.is-curtain-only .curtain-stage {
+  display: none;
+}
+
+.welcome-curtain.is-curtain-only .curtain-backdrop {
+  background: rgba(10, 18, 20, 0.42);
+  backdrop-filter: none;
+  transition: opacity 0.55s ease 0.08s;
+}
+
+.welcome-curtain.is-curtain-only .curtain-panel {
+  transition:
+    transform 0.95s cubic-bezier(0.65, 0, 0.2, 1),
+    opacity 0.32s ease 0.65s;
+}
+
+.welcome-curtain.is-curtain-only .curtain-valance {
+  transition:
+    transform 0.48s cubic-bezier(0.4, 0, 0.2, 1) 0.48s,
+    opacity 0.36s ease 0.54s;
+}
+
+.welcome-curtain.is-curtain-only.is-opening .curtain-backdrop {
+  opacity: 0;
+}
+
+.welcome-curtain.is-curtain-only.is-opening .curtain-valance {
+  transform: translateY(-100%);
+  opacity: 0;
+}
+
+.welcome-curtain.is-curtain-only.is-opening .curtain-panel-left {
+  transform: translateX(-106%) skewX(-3deg) scaleX(0.84);
+  opacity: 0;
+}
+
+.welcome-curtain.is-curtain-only.is-opening .curtain-panel-right {
+  transform: translateX(106%) skewX(3deg) scaleX(0.84);
+  opacity: 0;
+}
+
 .curtain-badge {
   display: inline-block;
   margin: 0 0 0.65rem;
