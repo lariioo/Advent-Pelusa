@@ -212,6 +212,98 @@ body {
 
 .calendar-section {
   margin-top: 0.5rem;
+  scroll-margin-top: 0.75rem;
+}
+
+.calendar-countdown[hidden] {
+  display: none;
+}
+
+.calendar-countdown {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 auto 0.65rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(24, 36, 36, 0.84);
+  border: 1.5px solid rgba(242, 235, 224, 0.16);
+  box-shadow:
+    0 10px 26px rgba(10, 14, 14, 0.28),
+    inset 0 1px 0 rgba(242, 235, 224, 0.08);
+  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.calendar-countdown.is-waiting {
+  background: linear-gradient(
+    90deg,
+    rgba(232, 197, 158, 0.12) 0%,
+    rgba(24, 36, 36, 0.92) 55%,
+    rgba(232, 197, 158, 0.1) 100%
+  );
+  border-color: rgba(232, 197, 158, 0.42);
+  box-shadow:
+    0 10px 28px rgba(10, 14, 14, 0.34),
+    0 0 22px rgba(232, 197, 158, 0.12),
+    inset 0 1px 0 rgba(242, 235, 224, 0.14);
+}
+
+.countdown-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-width: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--foam-dim);
+  white-space: nowrap;
+}
+
+.calendar-countdown.is-waiting .countdown-label {
+  color: var(--foam);
+}
+
+.countdown-icon {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+  color: var(--sage);
+}
+
+.calendar-countdown.is-waiting .countdown-icon {
+  color: var(--honey);
+}
+
+.countdown-time {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--foam);
+  white-space: nowrap;
+}
+
+.calendar-countdown.is-waiting .countdown-time {
+  color: var(--honey);
+}
+
+.countdown-unit {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.countdown-unit small {
+  margin-left: 0.06em;
+  font-family: var(--font-body);
+  font-size: 0.72em;
+  font-weight: 600;
+  color: var(--foam-dim);
+  opacity: 0.82;
 }
 
 .calendar-frame {
@@ -815,6 +907,36 @@ body {
   text-align: center;
   color: var(--foam-dim);
   font-size: 0.92rem;
+}
+
+.locked-toast[hidden] {
+  display: none;
+}
+
+.locked-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(10px);
+  z-index: 45;
+  max-width: calc(100vw - 2rem);
+  padding: 0.6rem 1.05rem;
+  border-radius: 999px;
+  background: rgba(24, 34, 34, 0.95);
+  border: 1.5px solid rgba(232, 197, 158, 0.48);
+  box-shadow: 0 12px 30px rgba(8, 12, 12, 0.58);
+  color: var(--foam);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.locked-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
 
 .demo-panel[hidden] {
@@ -2386,6 +2508,27 @@ body.is-curtain-open {
   .calendar-frame {
     padding: 0.4rem;
     backdrop-filter: none;
+  }
+
+  .calendar-countdown {
+    margin-bottom: 0.5rem;
+    padding: 0.48rem 0.8rem;
+    gap: 0.5rem;
+  }
+
+  .countdown-label {
+    font-size: 0.78rem;
+    gap: 0.34rem;
+  }
+
+  .countdown-icon {
+    width: 0.92rem;
+    height: 0.92rem;
+  }
+
+  .countdown-time {
+    font-size: 0.9rem;
+    gap: 0.22rem;
   }
 
   .modal {

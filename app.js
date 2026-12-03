@@ -14,7 +14,11 @@ const demoShowCurtainOnlyBtn = document.getElementById("demoShowCurtainOnlyBtn")
 const demoOpenAllBtn = document.getElementById("demoOpenAllBtn");
 const demoResetMysteriesBtn = document.getElementById("demoResetMysteriesBtn");
 const statusPill = document.getElementById("statusPill");
+const calendarCountdown = document.getElementById("calendarCountdown");
+const countdownTargetText = document.getElementById("countdownTargetText");
+const countdownTime = document.getElementById("countdownTime");
 const calendarHint = document.getElementById("calendarHint");
+const lockedToast = document.getElementById("lockedToast");
 const modal = document.getElementById("modal");
 const modalBackdrop = modal.querySelector(".modal-backdrop");
 const modalCard = modal.querySelector(".modal-card");
@@ -118,21 +122,260 @@ let mysteryClicks = 0;
 let demoSimDay = null;
 const demoUnlockedSet = new Set(Array.from({ length: 24 }, (_, i) => i + 1));
 
-function madridParts(date = new Date()) {
+let countdownIntervalId = null;
+let lastMadridDayKey = null;
+let lockedHintDay = null;
+let lockedToastTimer = null;
+let lockedToastHideTimer = null;
+
+function calendarTimeZone(meta = data?.meta) {
+  return typeof meta?.timezone === "string" && meta.timezone.trim() ? meta.timezone.trim() : "Europe/Madrid";
+}
+
+function madridParts(date = new Date(), timeZone = calendarTimeZone()) {
   const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Madrid",
+    timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
   }).formatToParts(date);
 
-  const get = (type) => parts.find((p) => p.type === type)?.value;
+  const get = (type) => Number(parts.find((p) => p.type === type)?.value);
   return {
-    year: Number(get("year")),
-    month: Number(get("month")),
-    day: Number(get("day")),
+    year: get("year"),
+    month: get("month"),
+    day: get("day"),
+    hour: get("hour") % 24,
+    minute: get("minute"),
+    second: get("second"),
   };
+}
+
+function madridDayKey(date = new Date()) {
+  const p = madridParts(date);
+  return `${p.year}-${p.month}-${p.day}`;
+}
+
+function madridMidnightUtcMs(year, month, day, timeZone = calendarTimeZone()) {
+  const targetAsUtc = Date.UTC(year, month - 1, day, 0, 0, 0);
+  let utcMs = targetAsUtc;
+  for (let i = 0; i < 2; i += 1) {
+    const p = madridParts(new Date(utcMs), timeZone);
+    const shownAsUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+    utcMs += targetAsUtc - shownAsUtc;
+  }
+  return utcMs;
+}
+
+function msUntilNextMadridMidnight(nowDate = new Date(), timeZone = calendarTimeZone()) {
+  const p = madridParts(nowDate, timeZone);
+  const nextUtc = new Date(Date.UTC(p.year, p.month - 1, p.day + 1, 0, 0, 0));
+  const targetMs = madridMidnightUtcMs(
+    nextUtc.getUTCFullYear(),
+    nextUtc.getUTCMonth() + 1,
+    nextUtc.getUTCDate(),
+    timeZone
+  );
+  return Math.max(0, targetMs - nowDate.getTime());
+}
+
+function getNextUnlockInfo(meta = data?.meta, nowDate = new Date()) {
+  if (!meta) return null;
+  const now = madridParts(nowDate);
+  const year = Number(meta.year) || now.year;
+
+  if (isDemoActive(meta)) {
+    if (demoSimDay === 0) {
+      if (now.year < year || (now.year === year && now.month < 12)) {
+        return { day: 1, remainingMs: Math.max(0, madridMidnightUtcMs(year, 12, 1) - nowDate.getTime()) };
+      }
+      return { day: 1, remainingMs: 3 * 86_400_000 + msUntilNextMadridMidnight(nowDate) };
+    }
+    if (demoSimDay !== null && demoSimDay >= 1 && demoSimDay < 24) {
+      return { day: demoSimDay + 1, remainingMs: msUntilNextMadridMidnight(nowDate) };
+    }
+    if (demoSimDay === 24) return null;
+
+    for (let d = 1; d <= 24; d += 1) {
+      if (!demoUnlockedSet.has(d)) {
+        return { day: d, remainingMs: msUntilNextMadridMidnight(nowDate) };
+      }
+    }
+    return null;
+  }
+
+  if (now.year < year || (now.year === year && now.month < 12)) {
+    return { day: 1, remainingMs: Math.max(0, madridMidnightUtcMs(year, 12, 1) - nowDate.getTime()) };
+  }
+  if (now.year === year && now.month === 12 && now.day < 24) {
+    const nextDay = now.day + 1;
+    return { day: nextDay, remainingMs: Math.max(0, madridMidnightUtcMs(year, 12, nextDay) - nowDate.getTime()) };
+  }
+  return null;
+}
+
+function getRemainingMsForDay(day, meta = data?.meta, nowDate = new Date()) {
+  if (!meta) return null;
+  const now = madridParts(nowDate);
+  const year = Number(meta.year) || now.year;
+
+  if (isDemoActive(meta)) {
+    if (demoSimDay === 0) {
+      if (now.year < year || (now.year === year && now.month < 12)) {
+        return Math.max(0, madridMidnightUtcMs(year, 12, day) - nowDate.getTime());
+      }
+      return (day - 1 + 3) * 86_400_000 + msUntilNextMadridMidnight(nowDate);
+    }
+    if (demoSimDay !== null && demoSimDay >= 1 && demoSimDay < 24 && day > demoSimDay) {
+      return (day - demoSimDay - 1) * 86_400_000 + msUntilNextMadridMidnight(nowDate);
+    }
+    const nextInfo = getNextUnlockInfo(meta, nowDate);
+    if (nextInfo && nextInfo.day === day) {
+      return nextInfo.remainingMs;
+    }
+    return null;
+  }
+
+  const ms = madridMidnightUtcMs(year, 12, day) - nowDate.getTime();
+  return ms > 0 ? ms : null;
+}
+
+function splitDuration(ms) {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return { days, hours, minutes, seconds };
+}
+
+function pad2(n) {
+  return String(n).padStart(2, "0");
+}
+
+function renderCountdownParts(ms) {
+  const { days, hours, minutes, seconds } = splitDuration(ms);
+  const chunks = [];
+  if (days > 0) {
+    chunks.push(`<span class="countdown-unit">${days}<small>d</small></span>`);
+  }
+  chunks.push(
+    `<span class="countdown-unit">${pad2(hours)}<small>h</small></span>`,
+    `<span class="countdown-unit">${pad2(minutes)}<small>m</small></span>`,
+    `<span class="countdown-unit">${pad2(seconds)}<small>s</small></span>`
+  );
+  return chunks.join("");
+}
+
+function formatLockedDayMessage(day, ms) {
+  if (ms === null || ms <= 0) {
+    return `El dia ${day} encara no toca.`;
+  }
+  const { days, hours, minutes, seconds } = splitDuration(ms);
+  if (days >= 1) {
+    const dayWord = days === 1 ? "1 dia" : `${days} dies`;
+    const verb = days === 1 ? "Falta" : "Falten";
+    if (hours > 0) return `${verb} ${dayWord} i ${hours}h pel dia ${day}.`;
+    return `${verb} ${dayWord} pel dia ${day}.`;
+  }
+  if (hours >= 1) {
+    return `El dia ${day} s'obre d'aquí a ${hours}h ${pad2(minutes)}m.`;
+  }
+  if (minutes >= 1) {
+    return `El dia ${day} s'obre d'aquí a ${minutes}m ${pad2(seconds)}s.`;
+  }
+  return `El dia ${day} s'obre d'aquí a ${seconds}s!`;
+}
+
+function hideLockedToast() {
+  if (lockedToastTimer) {
+    window.clearTimeout(lockedToastTimer);
+    lockedToastTimer = null;
+  }
+  if (lockedToastHideTimer) {
+    window.clearTimeout(lockedToastHideTimer);
+    lockedToastHideTimer = null;
+  }
+  if (!lockedToast) return;
+  lockedToast.classList.remove("is-visible");
+  lockedToast.hidden = true;
+}
+
+function showLockedToast(message) {
+  if (!lockedToast) return;
+  if (lockedToastTimer) window.clearTimeout(lockedToastTimer);
+  if (lockedToastHideTimer) window.clearTimeout(lockedToastHideTimer);
+
+  lockedToast.textContent = message;
+  lockedToast.hidden = false;
+  void lockedToast.offsetWidth;
+  lockedToast.classList.add("is-visible");
+
+  lockedToastTimer = window.setTimeout(() => {
+    lockedToastTimer = null;
+    lockedToast.classList.remove("is-visible");
+    lockedToastHideTimer = window.setTimeout(() => {
+      lockedToastHideTimer = null;
+      lockedToast.hidden = true;
+    }, 240);
+  }, 2600);
+}
+
+function updateCountdownUi() {
+  if (!data || !calendarCountdown) return;
+
+  const nowDate = new Date();
+  const currentKey = madridDayKey(nowDate);
+  if (!isDemoActive(data.meta) && lastMadridDayKey && currentKey !== lastMadridDayKey) {
+    lastMadridDayKey = currentKey;
+    lockedHintDay = null;
+    hideLockedToast();
+    renderCalendar();
+    return;
+  }
+  lastMadridDayKey = currentKey;
+
+  const info = getNextUnlockInfo(data.meta, nowDate);
+  if (!info) {
+    calendarCountdown.hidden = true;
+    return;
+  }
+
+  calendarCountdown.hidden = false;
+
+  const opened = loadOpened();
+  const available = Array.from({ length: 24 }, (_, i) => i + 1).filter((d) => canOpenDay(d, data.meta));
+  const openedAvailable = available.filter((d) => isDayOpen(d, data.meta, opened));
+  const isWaiting = available.length === 0 || openedAvailable.length >= available.length;
+  calendarCountdown.classList.toggle("is-waiting", isWaiting);
+
+  if (countdownTargetText) {
+    countdownTargetText.textContent = info.day === 1 ? "Comença · Dia 1" : `Proper · Dia ${info.day}`;
+  }
+  if (countdownTime) {
+    countdownTime.innerHTML = renderCountdownParts(info.remainingMs);
+  }
+
+  if (lockedHintDay !== null && !canOpenDay(lockedHintDay, data.meta)) {
+    const msg = formatLockedDayMessage(lockedHintDay, getRemainingMsForDay(lockedHintDay, data.meta, nowDate));
+    calendarHint.textContent = msg;
+    if (lockedToast && !lockedToast.hidden) {
+      lockedToast.textContent = msg;
+    }
+  }
+}
+
+function startCountdownLoop() {
+  if (countdownIntervalId !== null) {
+    window.clearInterval(countdownIntervalId);
+  }
+  lastMadridDayKey = madridDayKey();
+  updateCountdownUi();
+  countdownIntervalId = window.setInterval(updateCountdownUi, 1000);
 }
 
 function loadDayList(key) {
@@ -494,6 +737,8 @@ function refreshDayCell(day, options = {}) {
 }
 
 function renderCalendar() {
+  lockedHintDay = null;
+  hideLockedToast();
   const opened = loadOpened();
   const meta = data.meta;
   const order = layoutOrder();
@@ -590,6 +835,7 @@ function updateStatus() {
   }
 
   syncDemoPanelUi();
+  updateCountdownUi();
 }
 
 function syncDemoPanelUi() {
@@ -685,16 +931,40 @@ function onDayClick(day) {
   if (openingDay !== null) return;
 
   const meta = data.meta;
+  const cell = calendarEl.querySelector(`[data-day="${day}"]`);
   if (!canOpenDay(day, meta)) {
+    lockedHintDay = day;
+    const msg = formatLockedDayMessage(day, getRemainingMsForDay(day, meta));
+    calendarHint.textContent = msg;
     shakeHint();
-    calendarHint.textContent = `El dia ${day} encara no toca.`;
+
+    if (cell && !prefersReducedMotion()) {
+      cell.animate(
+        [
+          { transform: "translateX(0)" },
+          { transform: "translateX(-4px)" },
+          { transform: "translateX(4px)" },
+          { transform: "translateX(-2px)" },
+          { transform: "translateX(0)" },
+        ],
+        { duration: 260, easing: "ease-in-out" }
+      );
+    }
+
+    const hintRect = calendarHint.getBoundingClientRect();
+    const hintVisible = hintRect.top >= 8 && hintRect.bottom <= window.innerHeight - 8;
+    if (!hintVisible) {
+      showLockedToast(msg);
+    }
     return;
   }
+
+  lockedHintDay = null;
+  hideLockedToast();
 
   const prize = prizeFor(day);
   const opened = loadOpened();
   const already = isDayOpen(day, meta, opened);
-  const cell = calendarEl.querySelector(`[data-day="${day}"]`);
 
   if (!already) {
     opened.push(day);
@@ -1414,6 +1684,12 @@ function wireUi() {
     if (data) renderCalendar();
   });
 
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && data) {
+      updateCountdownUi();
+    }
+  });
+
   resetDemoBtn?.addEventListener("click", () => {
     localStorage.removeItem(STORAGE_OPENED);
     localStorage.removeItem(STORAGE_REVEALED);
@@ -1605,6 +1881,7 @@ async function init() {
     demoPanel.hidden = !demoActive;
   }
   renderCalendar();
+  startCountdownLoop();
   showWelcomeCurtain();
   startOpenedPerkLoop();
 }

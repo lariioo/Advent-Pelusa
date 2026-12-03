@@ -69,6 +69,16 @@
     </header>
 
     <section class="calendar-section" id="calendario" aria-label="Calendari d'advent">
+      <div class="calendar-countdown" id="calendarCountdown" hidden>
+        <span class="countdown-label">
+          <svg class="countdown-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M12 7v5l3.2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span id="countdownTargetText">Proper · Dia 1</span>
+        </span>
+        <time class="countdown-time" id="countdownTime" aria-live="off"></time>
+      </div>
       <div class="calendar-frame">
         <div class="calendar" id="calendar" role="list"></div>
       </div>
@@ -193,6 +203,8 @@
       </div>
     </div>
   </div>
+
+  <div class="locked-toast" id="lockedToast" role="status" aria-live="polite" hidden></div>
 
   <script src="app.js" type="module"></script>
 </body>
