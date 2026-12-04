@@ -127,7 +127,7 @@
       "title": "Mini Haribo",
       "detail": "Mini Haribo. Bolseta de llaminadures per a moments dolços.",
       "note": "Osets de goma que fan somriure.",
-      "image": ""
+      "image": "assets/prizes/haribo.png"
     },
     {
       "day": 17,
@@ -166,15 +166,15 @@
     },
     {
       "day": 22,
-      "title": "Mini Gourmet",
-      "detail": "Mini gourmet. Patates per a un moment de relax amb sabor.",
+      "title": "Mini Campesinas",
+      "detail": "Mini campesinas. Patates per a un moment de relax amb sabor.",
       "note": "Premium snack per a paladars exigents.",
-      "image": ""
+      "image": "assets/prizes/campesinas.png"
     },
     {
       "day": 23,
       "title": "Combo dolç",
-      "detail": "Combo de dolços. Una selecció de xocolates i llaminadures per a un dia dolç.",
+      "detail": "Combo de dolços. Una selecció de xocolates per a un dia dolç.",
       "note": "Perquè el dolç sempre és una bona idea.",
       "image": "assets/prizes/combo.png"
     },

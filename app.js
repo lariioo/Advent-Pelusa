@@ -292,6 +292,7 @@ function formatLockedDayMessage(day, ms) {
 }
 
 function hideLockedToast() {
+  lockedHintDay = null;
   if (lockedToastTimer) {
     window.clearTimeout(lockedToastTimer);
     lockedToastTimer = null;
@@ -321,6 +322,7 @@ function showLockedToast(message) {
     lockedToastHideTimer = window.setTimeout(() => {
       lockedToastHideTimer = null;
       lockedToast.hidden = true;
+      lockedHintDay = null;
     }, 240);
   }, 2600);
 }
@@ -360,12 +362,9 @@ function updateCountdownUi() {
     countdownTime.innerHTML = renderCountdownParts(info.remainingMs);
   }
 
-  if (lockedHintDay !== null && !canOpenDay(lockedHintDay, data.meta)) {
+  if (lockedHintDay !== null && lockedToast && !lockedToast.hidden && !canOpenDay(lockedHintDay, data.meta)) {
     const msg = formatLockedDayMessage(lockedHintDay, getRemainingMsForDay(lockedHintDay, data.meta, nowDate));
-    calendarHint.textContent = msg;
-    if (lockedToast && !lockedToast.hidden) {
-      lockedToast.textContent = msg;
-    }
+    lockedToast.textContent = msg;
   }
 }
 
@@ -812,14 +811,14 @@ function updateStatus() {
     if (demoSimDay === 0) {
       message = `S'obre l'1 de desembre de ${year} (hora de Madrid)`;
     } else if (demoSimDay !== null && demoSimDay >= 1 && demoSimDay <= 24) {
-      message = `Avui ${demoSimDay} des · ${openedAvailable.length}/${available.length} obertes`;
+      message = `Avui ${demoSimDay} des · ${openedAvailable.length}/24 obertes`;
     } else {
-      message = `Mode demo · ${available.length}/24 desbloquejades · ${openedAvailable.length} obertes`;
+      message = `Mode demo · ${available.length}/24 desbloquejades · ${openedAvailable.length}/24 obertes`;
     }
   } else if (now.year < year || (now.year === year && now.month < 12)) {
     message = `S'obre l'1 de desembre de ${year} (hora de Madrid)`;
   } else if (now.year === year && now.month === 12 && now.day <= 24) {
-    message = `Avui ${now.day} des · ${openedAvailable.length}/${available.length} obertes`;
+    message = `Avui ${now.day} des · ${openedAvailable.length}/24 obertes`;
   } else {
     message = `Calendari ${year} · ${openedAvailable.length}/24 obertes`;
   }
@@ -935,8 +934,6 @@ function onDayClick(day) {
   if (!canOpenDay(day, meta)) {
     lockedHintDay = day;
     const msg = formatLockedDayMessage(day, getRemainingMsForDay(day, meta));
-    calendarHint.textContent = msg;
-    shakeHint();
 
     if (cell && !prefersReducedMotion()) {
       cell.animate(
@@ -951,11 +948,7 @@ function onDayClick(day) {
       );
     }
 
-    const hintRect = calendarHint.getBoundingClientRect();
-    const hintVisible = hintRect.top >= 8 && hintRect.bottom <= window.innerHeight - 8;
-    if (!hintVisible) {
-      showLockedToast(msg);
-    }
+    showLockedToast(msg);
     return;
   }
 
@@ -1024,18 +1017,6 @@ function spawnModalBurst(mode = "normal") {
 
     modalBurst.appendChild(p);
   }
-}
-
-function shakeHint() {
-  calendarHint.animate(
-    [
-      { transform: "translateX(0)" },
-      { transform: "translateX(-6px)" },
-      { transform: "translateX(6px)" },
-      { transform: "translateX(0)" },
-    ],
-    { duration: 280, easing: "ease-in-out" }
-  );
 }
 
 function setModalMysteryState(isMystery) {
