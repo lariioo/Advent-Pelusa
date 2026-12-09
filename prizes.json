@@ -131,17 +131,18 @@
     },
     {
       "day": 17,
-      "title": "Bàlsam labial",
-      "detail": "Bàlsam labial. Cura i suavitat per als teus llavis.",
-      "note": "Per uns petons suaus.",
-      "image": "assets/prizes/balsam.png"
-    },
-    {
-      "day": 18,
       "title": "Galetes Natwins",
       "detail": "Galetes Natwins. Fresa i xocolata, el duo perfecte.",
       "note": "D'aquelles que t'encanten i no pots parar de menjar.",
       "image": "assets/prizes/natwins.png"
+    },
+    {
+      "day": 18,
+      "title": "Bàlsam labial",
+      "detail": "Bàlsam labial. Cura i suavitat per als teus llavis.",
+      "note": "Per uns petons suaus.",
+      "image": "assets/prizes/balsam.png"
+
     },
     {
       "day": 19,
