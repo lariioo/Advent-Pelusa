@@ -74,14 +74,14 @@
       "detail": "jaqueta emestudios. Estil i comoditat per a l'hivern.",
       "note": "Per a sortir, per a presumir.",
       "mysteryImage": "assets/prizes/eme_.png",
-      "image": "assets/prizes/eme.png"
+      "image": "assets/prizes/eme_x.png",
     },
     {
       "day": 10,
-      "title": "Raffaello ×1",
-      "detail": "raffaello x1. Bis de coco y elegancia.",
-      "note": "Edición «solo una… o eso dices».",
-      "image": "assets/prizes/raffaello.png"
+      "title": "Galetes Natwins",
+      "detail": "Galetes Natwins. Fresa i xocolata, el duo perfecte.",
+      "note": "D'aquelles que t'encanten i no pots parar de menjar.",
+      "image": "assets/prizes/natwins.png"
     },
     {
       "day": 11,
